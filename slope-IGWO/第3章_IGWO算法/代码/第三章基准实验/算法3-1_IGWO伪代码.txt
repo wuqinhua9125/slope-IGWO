@@ -1,0 +1,50 @@
+==========================================================
+   IGWO 算法伪代码 (Pseudocode of IGWO)
+==========================================================
+
+Algorithm: Improved Grey Wolf Optimizer (IGWO)
+Input : N (种群规模), T_max (最大迭代), lb/ub, dim, fobj
+Output: Alpha_score, Alpha_pos, Convergence_curve
+
+ 1:  %% 初始化
+ 2:  Alpha_pos, Beta_pos, Delta_pos  ← zeros(1,dim)
+ 3:  Alpha_score, Beta_score, Delta_score ← +∞
+ 4:  Positions ← rand_init(N, dim, ub, lb)
+ 5:  设置 F=0.5, CR=0.9, DE_start=0.5*T_max
+
+ 6:  for t = 1  to  T_max  do
+
+ 7:    ▌%% Step 1: 适应度评估 & 领导层级更新
+ 8:    for each wolf i  do
+ 9:        边界处理 Positions(i,:)
+10:        fitness ← fobj(Positions(i,:))
+11:        if  fitness < Alpha_score  → 更新 Alpha
+12:        else if fitness < Beta_score → 更新 Beta
+13:        else if fitness < Delta_score→ 更新 Delta
+14:    end for
+
+15:    ▌%% Step 2: 非线性收敛因子 [创新点1]
+16:    a ← 2 − 2·(t / T_max)^1.5
+
+17:    ▌%% Step 3: GWO 位置更新
+18:    for each wolf i, each dim j  do
+19:        X1 ← Alpha − A1·|C1·Alpha − Pos(i,j)|
+20:        X2 ← Beta  − A2·|C2·Beta  − Pos(i,j)|
+21:        X3 ← Delta − A3·|C3·Delta − Pos(i,j)|
+22:        Positions(i,j) ← (X1 + X2 + X3) / 3
+23:    end for
+
+24:    ▌%% Step 4: DE/rand/1 变异 [创新点2, 后期触发]
+25:    if  t ≥ T_max / 2  then
+26:        for each wolf i  do
+27:            随机选 r1,r2,r3 (互不相同 ≠ i)
+28:            mutant ← x_r1 + F·(x_r2 − x_r3)
+29:            trial  ← 二项交叉(x_i, mutant, CR)
+30:            if  f(trial) < f(x_i)  → x_i ← trial
+31:        end for
+32:    end if
+
+33:    Convergence_curve(t) ← Alpha_score
+34: end for
+
+35: return Alpha_score, Alpha_pos, Convergence_curve
